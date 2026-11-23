@@ -8,6 +8,7 @@ from app.database.connections import (
     check_mongodb
 )
 from app.routers.auth import router as auth_router
+from app.routers import complaints
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -17,6 +18,7 @@ app = FastAPI(
     version="0.1.0"
 )
 app.include_router(auth_router)
+app.include_router(complaints.router)
 
 @app.get("/")
 def root():

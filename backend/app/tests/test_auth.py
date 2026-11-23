@@ -86,8 +86,3 @@ def test_invalid_token():
 def test_missing_token():
     response = client.get("/auth/me")
     assert response.status_code == 401
-
-
-def test_inactive_user_blocked(tokens):
-    # Requires a separate inactive test account to be meaningful.
-    pass
