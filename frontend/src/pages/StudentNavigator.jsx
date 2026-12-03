@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -6,6 +7,8 @@ import {
   getNavigationRoute,
 } from "../services/navigation";
 
+import CampusMap from "../components/CampusMap";
+
 function StudentNavigator() {
   const [locations, setLocations] = useState([]);
 
@@ -13,6 +16,7 @@ function StudentNavigator() {
   const [destinationLocation, setDestinationLocation] = useState("");
 
   const [route, setRoute] = useState(null);
+  const [activeInstructionIndex, setActiveInstructionIndex] = useState(0);
 
   const [loadingLocations, setLoadingLocations] = useState(true);
   const [loadingRoute, setLoadingRoute] = useState(false);
@@ -41,6 +45,7 @@ function StudentNavigator() {
 
     setError("");
     setRoute(null);
+    setActiveInstructionIndex(0);
 
     if (!startLocation || !destinationLocation) {
       setError("Please select both starting point and destination.");
@@ -61,6 +66,7 @@ function StudentNavigator() {
       );
 
       setRoute(result);
+      setActiveInstructionIndex(0);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -72,7 +78,27 @@ function StudentNavigator() {
     setStartLocation("");
     setDestinationLocation("");
     setRoute(null);
+    setActiveInstructionIndex(0);
     setError("");
+  }
+
+  function handleLocationChange(setter, value) {
+    setter(value);
+    setRoute(null);
+    setActiveInstructionIndex(0);
+    setError("");
+  }
+
+  function handlePreviousInstruction() {
+    setActiveInstructionIndex((current) =>
+      Math.max(0, current - 1)
+    );
+  }
+
+  function handleNextInstruction() {
+    setActiveInstructionIndex((current) =>
+      Math.min(instructions.length - 1, current + 1)
+    );
   }
 
   if (loadingLocations) {
@@ -82,6 +108,9 @@ function StudentNavigator() {
       </main>
     );
   }
+
+  const instructions = route?.instructions ?? [];
+  const activeInstruction = instructions[activeInstructionIndex];
 
   return (
     <main className="dashboard-page">
@@ -112,11 +141,12 @@ function StudentNavigator() {
 
               <select
                 value={startLocation}
-                onChange={(event) => {
-                  setStartLocation(event.target.value);
-                  setRoute(null);
-                  setError("");
-                }}
+                onChange={(event) =>
+                  handleLocationChange(
+                    setStartLocation,
+                    event.target.value
+                  )
+                }
                 required
               >
                 <option value="">Select starting point</option>
@@ -137,11 +167,12 @@ function StudentNavigator() {
 
               <select
                 value={destinationLocation}
-                onChange={(event) => {
-                  setDestinationLocation(event.target.value);
-                  setRoute(null);
-                  setError("");
-                }}
+                onChange={(event) =>
+                  handleLocationChange(
+                    setDestinationLocation,
+                    event.target.value
+                  )
+                }
                 required
               >
                 <option value="">Select destination</option>
@@ -184,54 +215,139 @@ function StudentNavigator() {
       </section>
 
       {route && (
-        <section className="panel navigator-results">
-          <div className="section-heading">
-            <div>
-              <p className="eyebrow">ROUTE FOUND</p>
-              <h2>
-                {route.start_location} → {route.destination}
-              </h2>
-            </div>
+      <section className="panel navigator-results">
+
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">ROUTE FOUND</p>
+            <h2>
+              {route.start_location} → {route.destination}
+            </h2>
+          </div>
+        </div>
+
+        {/* Map and directions side by side */}
+        <div className="navigator-main-layout">
+
+          <div className="navigator-map-column">
+            <CampusMap
+              nodes={route.nodes}
+              activeNodeId={activeInstruction?.node_id}
+            />
           </div>
 
-          <div className="navigator-summary">
-            <div className="summary-card">
-              <p>Map distance</p>
-              <strong>{route.total_distance.toFixed(1)}</strong>
-              <span>Map units</span>
-            </div>
+          <div className="navigator-directions-column">
+            <div className="navigator-instructions">
+              <h3>Turn-by-turn Directions</h3>
 
-            <div className="summary-card">
-              <p>Turns</p>
-              <strong>{route.turn_count}</strong>
-              <span>Directional changes</span>
-            </div>
-          </div>
+              {instructions.length > 0 ? (
+                <>
+                  <ol className="instruction-list">
+                    {instructions.map((instruction, index) => (
+                      <li
+                        key={`${instruction.step}-${instruction.node_id}`}
+                        className={
+                          index === activeInstructionIndex
+                            ? "instruction-item active"
+                            : "instruction-item"
+                        }
+                      >
+                        <button
+                          type="button"
+                          className="instruction-select"
+                          onClick={() =>
+                            setActiveInstructionIndex(index)
+                          }
+                          aria-current={
+                            index === activeInstructionIndex
+                              ? "step"
+                              : undefined
+                          }
+                        >
+                          <span className="instruction-number">
+                            {instruction.step}
+                          </span>
 
-          <div className="navigator-path">
-            <h3>Route Path</h3>
+                          <span className="instruction-content">
+                            <strong>{instruction.instruction}</strong>
+                            <small>{instruction.node_id}</small>
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
 
-            <p>
-              {route.nodes.map((node) => node.name).join(" → ")}
-            </p>
-          </div>
+                  <div className="instruction-navigation">
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={handlePreviousInstruction}
+                      disabled={activeInstructionIndex === 0}
+                    >
+                      Previous
+                    </button>
 
-          <div className="navigator-instructions">
-            <h3>Directions</h3>
+                    <span>
+                      {activeInstructionIndex + 1} / {instructions.length}
+                    </span>
 
-            <ol>
-              {route.instructions.map((instruction) => (
-                <li key={`${instruction.step}-${instruction.node_id}`}>
-                  <div>
-                    <strong>{instruction.instruction}</strong>
-                    <span>{instruction.node_id}</span>
+                    <button
+                      type="button"
+                      onClick={handleNextInstruction}
+                      disabled={
+                        activeInstructionIndex === instructions.length - 1
+                      }
+                    >
+                      Next
+                    </button>
                   </div>
-                </li>
-              ))}
-            </ol>
+                </>
+              ) : (
+                <p className="muted">
+                  No turn-by-turn instructions are available.
+                </p>
+              )}
+            </div>
           </div>
-        </section>
-      )}
+
+        </div>
+
+        {/* Route summary */}
+        <div className="navigator-summary">
+          <div className="summary-card">
+            <p>Map distance</p>
+            <strong>{route.total_distance.toFixed(1)}</strong>
+            <span>Map units</span>
+          </div>
+
+          <div className="summary-card">
+            <p>Turns</p>
+            <strong>{route.turn_count}</strong>
+            <span>Directional changes</span>
+          </div>
+
+          <div className="summary-card">
+            <p>Route stops</p>
+            <strong>{route.nodes.length}</strong>
+            <span>Start, junctions and destination</span>
+          </div>
+        </div>
+
+        <p className="navigator-disclaimer">
+          Distance is an approximate map-based value, not a
+          measured walking distance. Follow the highlighted
+          walkable route.
+        </p>
+
+        <div className="navigator-path">
+          <h3>Route Path</h3>
+          <p>
+            {route.nodes.map((node) => node.name).join(" → ")}
+          </p>
+        </div>
+
+      </section>
+    )}
     </main>
   );
 }

@@ -575,3 +575,312 @@
     width: 100%;
   }
 }
+
+
+/* Stage 4B — Campus Map Visualization */
+
+.campus-map-section {
+  margin-bottom: 28px;
+}
+
+.campus-map-heading {
+  margin-bottom: 14px;
+}
+
+.campus-map-heading h3 {
+  margin-bottom: 6px;
+}
+
+.campus-map-heading p {
+  color: var(--text);
+  opacity: 0.7;
+  font-size: 14px;
+}
+
+.campus-map-container {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.campus-map-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.campus-map-overlay {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.campus-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 14px;
+  font-size: 13px;
+}
+
+.campus-map-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.map-legend-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.map-start {
+  background: #16a34a;
+}
+
+.map-junction {
+  background: #ffffff;
+  border: 3px solid #2563eb;
+}
+
+.map-destination {
+  background: #dc2626;
+}
+
+
+/* Stage 4C — Interactive Navigation Experience */
+
+/* Route summary */
+
+.navigator-summary {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.navigator-disclaimer {
+  margin: 12px 0 24px;
+  padding: 12px 14px;
+  border-left: 3px solid #64748b;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.6;
+  border-radius: 4px;
+}
+
+/* Active map marker */
+
+.map-active {
+  background: #f59e0b;
+  border: 2px dashed #92400e;
+}
+
+.map-marker-label {
+  fill: #111827;
+  font-size: 25px;
+  font-weight: 800;
+  stroke: #ffffff;
+  stroke-width: 5px;
+  paint-order: stroke;
+}
+
+/* Interactive instructions */
+
+.instruction-list {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.instruction-item {
+  padding: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.instruction-item.active {
+  border: 2px solid #f59e0b;
+  background: #fffbeb;
+}
+
+.instruction-select {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px;
+  border: none;
+  background: transparent;
+  color: #1f2937;
+  text-align: left;
+  cursor: pointer;
+}
+
+.instruction-select:hover {
+  background: #f8fafc;
+}
+
+.instruction-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  font-weight: 700;
+}
+
+.instruction-item.active .instruction-number {
+  background: #f59e0b;
+  color: #ffffff;
+}
+
+.instruction-content {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.instruction-content strong {
+  font-size: 14px;
+}
+
+.instruction-content small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+/* Previous / Next controls */
+
+.instruction-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.instruction-navigation button {
+  padding: 9px 18px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.instruction-navigation button:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.instruction-navigation button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.instruction-navigation span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 700px) {
+  .navigator-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .instruction-navigation {
+    gap: 8px;
+  }
+
+  .instruction-navigation button {
+    padding: 9px 12px;
+  }
+
+  .campus-map-legend {
+    gap: 10px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .navigator-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .instruction-navigation span {
+    font-size: 11px;
+  }
+}
+
+
+/* Stage 4C — Side-by-side map and directions */
+
+.navigator-main-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 20px;
+}
+
+.navigator-map-column {
+  min-width: 0;
+}
+
+.navigator-map-column .campus-map-section {
+  margin-bottom: 0;
+}
+
+.navigator-directions-column {
+  min-width: 0;
+  max-height: 650px;
+  overflow-y: auto;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.navigator-directions-column .navigator-instructions {
+  margin-top: 0;
+}
+
+.navigator-directions-column .instruction-list {
+  margin-top: 18px;
+}
+
+.navigator-directions-column .instruction-navigation {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0 0;
+  background: #ffffff;
+}
+
+/* Responsive: stack map and directions on smaller screens */
+
+@media (max-width: 900px) {
+  .navigator-main-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .navigator-directions-column {
+    max-height: none;
+  }
+}
