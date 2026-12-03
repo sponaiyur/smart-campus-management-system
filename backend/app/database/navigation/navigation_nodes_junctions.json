@@ -1,0 +1,68 @@
+[
+  {
+    "node_id": "J001",
+    "name":"college entrance",
+    "x": 0.407202,
+    "y": 0.178478
+  },
+  {
+    "node_id": "J002",
+    "name":"dth-admin junction",
+    "x": 0.149584,
+    "y": 0.186352
+  },
+  {
+    "node_id": "J003",
+    "name":"iem-mechanical-aiml junction",
+    "x": 0.150508,
+    "y": 0.42126
+  },
+  {
+    "node_id": "J004",
+    "name":"aiml-cch junction",
+    "x": 0.151431,
+    "y": 0.637795
+  },
+  {
+    "node_id": "J005",
+    "name":"ece-mm junction",
+    "x": 0.402585,
+    "y": 0.64042
+  },
+  {
+    "node_id": "J006",
+    "name":"rvu_library-mm junction",
+    "x": 0.404432,
+    "y": 0.767717
+  },
+  {
+    "node_id": "J007",
+    "name":"ise-mm junction",
+    "x": 0.449677,
+    "y": 0.849081
+  },
+  {
+    "node_id": "J008",
+    "name":"civil-cs_ground junction",
+    "x": 0.409049,
+    "y": 0.418635
+  },
+  {
+    "node_id": "J009",
+    "name":"cse-eee junction",
+    "x": 0.545706,
+    "y": 0.427822
+  },
+  {
+    "node_id": "J010",
+    "name":"cse-ground junction",
+    "x": 0.547553,
+    "y": 0.520997
+  },
+  {
+    "node_id": "J011",
+    "name":"ise-rvu junction",
+    "x": 0.54663,
+    "y": 0.843832
+  }
+]

@@ -1,0 +1,30 @@
+
+[
+  {"source_node_id": "J001", "destination_node_id": "J008", "distance": 252.2, "is_bidirectional": true, "path_type": "WALKWAY"},
+  {"source_node_id": "J002", "destination_node_id": "J003", "distance": 246.7, "is_bidirectional": true, "path_type": "WALKWAY"},
+  {"source_node_id": "J003", "destination_node_id": "J004", "distance": 227.4, "is_bidirectional": true, "path_type": "WALKWAY"},
+  {"source_node_id": "J004", "destination_node_id": "J005", "distance": 369.2, "is_bidirectional": true, "path_type": "WALKWAY"},
+  {"source_node_id": "J005", "destination_node_id": "J006", "distance": 133.7, "is_bidirectional": true, "path_type": "WALKWAY"},
+  {"source_node_id": "J006", "destination_node_id": "J007", "distance": 108.3, "is_bidirectional": true, "path_type": "WALKWAY"},
+  {"source_node_id": "J007", "destination_node_id": "J011", "distance": 142.6, "is_bidirectional": true, "path_type": "WALKWAY"},
+  {"source_node_id": "J008", "destination_node_id": "J009", "distance": 201.1, "is_bidirectional": true, "path_type": "WALKWAY"},
+  {"source_node_id": "J009", "destination_node_id": "J010", "distance": 97.9, "is_bidirectional": true, "path_type": "WALKWAY"},
+  {"source_node_id": "J010", "destination_node_id": "J011", "distance": 339.0, "is_bidirectional": true, "path_type": "WALKWAY"},
+
+  {"source_node_id": "E003", "destination_node_id": "J002", "distance": 1.4, "is_bidirectional": true, "path_type": "ENTRANCE_ACCESS"},
+  {"source_node_id": "E007", "destination_node_id": "J010", "distance": 61.4, "is_bidirectional": true, "path_type": "ENTRANCE_ACCESS"},
+  {"source_node_id": "E008", "destination_node_id": "J009", "distance": 106.8, "is_bidirectional": true, "path_type": "ENTRANCE_ACCESS"},
+  {"source_node_id": "E009", "destination_node_id": "J010", "distance": 37.7, "is_bidirectional": true, "path_type": "ENTRANCE_ACCESS"},
+  {"source_node_id": "E010", "destination_node_id": "J005", "distance": 70.3, "is_bidirectional": true, "path_type": "ENTRANCE_ACCESS"},
+  {"source_node_id": "E011", "destination_node_id": "J005", "distance": 80.8, "is_bidirectional": true, "path_type": "ENTRANCE_ACCESS"},
+  {"source_node_id": "E012", "destination_node_id": "J003", "distance": 47.1, "is_bidirectional": true, "path_type": "ENTRANCE_ACCESS"},
+  {"source_node_id": "E004", "destination_node_id": "J003", "distance": 157.8, "is_bidirectional": true, "path_type": "ENTRANCE_ACCESS"},
+  {"source_node_id": "E006", "destination_node_id": "J004", "distance": 136.4, "is_bidirectional": true, "path_type": "ENTRANCE_ACCESS"},
+  {"source_node_id": "E001", "destination_node_id": "J008", "distance": 104.0, "is_bidirectional": true, "path_type": "ENTRANCE_ACCESS"},
+  {"source_node_id": "E002", "destination_node_id": "J002", "distance": 182.0, "is_bidirectional": true, "path_type": "ENTRANCE_ACCESS"},
+  {"source_node_id": "E002", "destination_node_id": "J001", "distance": 197.4, "is_bidirectional": true, "path_type": "ENTRANCE_ACCESS"},
+  {"source_node_id": "E005", "destination_node_id": "J003", "distance": 147.1, "is_bidirectional": true, "path_type": "ENTRANCE_ACCESS"},
+  {"source_node_id": "E005", "destination_node_id": "J004", "distance": 126.1, "is_bidirectional": true, "path_type": "ENTRANCE_ACCESS"},
+  {"source_node_id": "E013", "destination_node_id": "J011", "distance": 125.0, "is_bidirectional": true, "path_type": "ENTRANCE_ACCESS"},
+  {"source_node_id": "E001", "destination_node_id": "J001", "distance": 155.9, "is_bidirectional": true, "path_type": "ENTRANCE_ACCESS"}
+]

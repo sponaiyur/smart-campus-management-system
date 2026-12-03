@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
 import {
@@ -83,7 +83,13 @@ function StudentDashboard() {
           <p>Welcome, {user?.full_name}</p>
         </div>
 
-        <button onClick={handleLogout}>Logout</button>
+        <div className="dashboard-actions">
+          <Link to="/student/navigator" className="secondary-button">
+            Open Student Navigator
+          </Link>
+
+          <button onClick={handleLogout}>Logout</button>
+        </div>
       </header>
 
       {error && <p role="alert">{error}</p>}

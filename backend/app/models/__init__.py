@@ -9,3 +9,7 @@ from app.models.complaint_priority import ComplaintPriority
 from app.models.complaint_status import ComplaintStatus
 from app.models.complaint import Complaint
 from app.models.complaint_assignment import ComplaintAssignment
+from app.models.campus_location import CampusLocation
+from app.models.navigation_node import NavigationNode
+from app.models.navigation_edge import NavigationEdge
+from app.models.location_entrance import LocationEntrance

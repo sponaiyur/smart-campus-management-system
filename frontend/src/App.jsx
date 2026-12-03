@@ -9,6 +9,7 @@ import StudentDashboard from "./pages/StudentDashboard";
 import ComplaintDetails from "./pages/ComplaintDetails";
 import StaffDashboard from "./pages/StaffDashboard";
 import ComplaintManagementDetails from "./pages/ComplaintManagementDetails";
+import StudentNavigator from "./pages/StudentNavigator";
 
 import "./App.css";
 
@@ -62,6 +63,10 @@ function App() {
         <Route
           path="/student/complaints/:complaintId"
           element={<ComplaintDetails />}
+        />  
+        <Route 
+          path="/student/navigator" 
+          element={<StudentNavigator />} 
         />
       </Route>
 

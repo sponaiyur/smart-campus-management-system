@@ -455,3 +455,123 @@
     align-items: flex-start;
   }
 }
+
+
+/* Stage 4A — Student Navigator */
+
+.dashboard-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.navigator-form {
+  margin-top: 24px;
+}
+
+.navigator-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  align-items: center;
+}
+
+.navigator-actions button {
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background-color: #2563eb;
+  color: #ffffff;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.navigator-actions button:hover {
+  background-color: #1d4ed8;
+}
+
+.navigator-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.navigator-actions .secondary-button {
+  background-color: #ffffff;
+  color: #1f2937;
+  border: 1px solid #cbd5e1;
+}
+
+.navigator-actions .secondary-button:hover {
+  background-color: #f1f5f9;
+}
+
+.navigator-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.navigator-summary .summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.navigator-summary .summary-card span {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.navigator-path {
+  padding: 20px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.navigator-path p {
+  line-height: 1.8;
+}
+
+.navigator-instructions {
+  margin-top: 24px;
+}
+
+.navigator-instructions ol {
+  padding-left: 24px;
+}
+
+.navigator-instructions li {
+  padding: 10px 0;
+}
+
+.navigator-instructions li div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.navigator-instructions li span {
+  font-size: 12px;
+  opacity: 0.65;
+}
+
+.navigator-results {
+  margin-top: 24px;
+}
+
+@media (max-width: 600px) {
+  .navigator-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .navigator-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .navigator-actions button {
+    width: 100%;
+  }
+}
