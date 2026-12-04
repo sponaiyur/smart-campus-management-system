@@ -33,3 +33,7 @@ class Student(Base):
     user: Mapped["User"] = relationship(
         back_populates="student_profile"
     )
+
+    enrollments: Mapped[list["Enrollment"]] = relationship(
+    back_populates="student"
+)

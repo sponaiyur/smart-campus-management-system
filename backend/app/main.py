@@ -10,6 +10,7 @@ from app.database.connections import (
 )
 from app.routers.auth import router as auth_router
 from app.routers import complaints, navigation
+from app.routers import complaints, navigation, timetable
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -29,6 +30,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(complaints.router)
 app.include_router(navigation.router)
+app.include_router(timetable.router)
 
 
 @app.get("/")

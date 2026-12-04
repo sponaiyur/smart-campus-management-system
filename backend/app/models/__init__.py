@@ -13,3 +13,7 @@ from app.models.campus_location import CampusLocation
 from app.models.navigation_node import NavigationNode
 from app.models.navigation_edge import NavigationEdge
 from app.models.location_entrance import LocationEntrance
+from app.models.course import Course
+from app.models.course_offering import CourseOffering
+from app.models.enrollment import Enrollment
+from app.models.timetable_slot import TimetableSlot

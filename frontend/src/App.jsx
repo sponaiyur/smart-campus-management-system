@@ -10,6 +10,7 @@ import ComplaintDetails from "./pages/ComplaintDetails";
 import StaffDashboard from "./pages/StaffDashboard";
 import ComplaintManagementDetails from "./pages/ComplaintManagementDetails";
 import StudentNavigator from "./pages/StudentNavigator";
+import TimetableNavigator from "./pages/TimetableNavigator";
 
 import "./App.css";
 
@@ -69,6 +70,10 @@ function App() {
           element={<StudentNavigator />} 
         />
       </Route>
+        <Route
+        path="/student/timetable"
+        element={<TimetableNavigator />}
+      />
 
       {/* Staff routes */}
       <Route element={<ProtectedRoute allowedRoles={["STAFF"]} />}>

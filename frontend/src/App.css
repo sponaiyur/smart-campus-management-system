@@ -884,3 +884,52 @@
     max-height: none;
   }
 }
+
+
+/* Stage E1 — Timetable Navigator */
+
+.timetable-route-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.timetable-route-summary .panel {
+  margin-bottom: 0;
+}
+
+.timetable-route-summary h2 {
+  margin: 12px 0 6px;
+}
+
+.timetable-table th,
+.timetable-table td {
+  white-space: normal;
+}
+
+.timetable-row {
+  transition: background-color 0.15s ease;
+}
+
+.timetable-row.timetable-source {
+  background: #eff6ff;
+}
+
+.timetable-row.timetable-destination {
+  background: #ecfdf5;
+}
+
+.timetable-row.timetable-source td:first-child {
+  border-left: 4px solid #2563eb;
+}
+
+.timetable-row.timetable-destination td:first-child {
+  border-left: 4px solid #16a34a;
+}
+
+@media (max-width: 700px) {
+  .timetable-route-summary {
+    grid-template-columns: 1fr;
+  }
+}

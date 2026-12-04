@@ -1,5 +1,5 @@
 from sqlalchemy import String, Text, Boolean
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
 
@@ -33,3 +33,7 @@ class CampusLocation(Base):
         nullable=False,
         default=True
     )
+
+    timetable_slots: Mapped[list["TimetableSlot"]] = relationship(
+    back_populates="campus_location"
+)

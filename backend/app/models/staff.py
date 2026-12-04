@@ -33,3 +33,7 @@ class Staff(Base):
     user: Mapped["User"] = relationship(
         back_populates="staff_profile"
     )
+
+    course_offerings: Mapped[list["CourseOffering"]] = relationship(
+    back_populates="instructor"
+)

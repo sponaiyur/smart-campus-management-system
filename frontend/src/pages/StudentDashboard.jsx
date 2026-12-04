@@ -87,6 +87,9 @@ function StudentDashboard() {
           <Link to="/student/navigator" className="secondary-button">
             Open Student Navigator
           </Link>
+          <Link to="/student/timetable" className="secondary-button">
+            Open Timetable Navigator
+          </Link>
 
           <button onClick={handleLogout}>Logout</button>
         </div>
