@@ -3,8 +3,16 @@ from datetime import datetime, time
 from zoneinfo import ZoneInfo
 
 import pytest
-
-from app.services.timetable import resolve_schedule
+from app.models import (
+    User,
+    Student,
+    Course,
+    CourseOffering,
+    Enrollment,
+    TimetableSlot,
+    CampusLocation,
+)
+from app.services.timetable import resolve_schedule, get_student_timetable
 
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -148,3 +156,71 @@ def test_timezone_naive_datetime_rejected():
             MONDAY_SCHEDULE,
             datetime(2026, 12, 7, 10, 30)
         )
+
+def test_timetable_includes_classes_with_inactive_locations(db_session):
+    user = User(
+        email="inactive-location@example.test",
+        full_name="Test Student",
+        password_hash="not-used",
+        is_active=True,
+    )
+    db_session.add(user)
+    db_session.flush()
+
+    student = Student(
+        user_id=user.user_id,
+        usn="TEST001",
+        admission_year=2024,
+    )
+
+    course = Course(
+        course_code="TEST-DBMS",
+        course_name="Database Management Systems",
+    )
+
+    inactive_location = CampusLocation(
+        name="Inactive Building",
+        location_type="BUILDING",
+        is_active=False,
+    )
+
+    db_session.add_all([student, course, inactive_location])
+    db_session.flush()
+
+    offering = CourseOffering(
+        course_id=course.course_id,
+        academic_year="2026-2027",
+        semester=5,
+        section="TEST",
+    )
+    db_session.add(offering)
+    db_session.flush()
+
+    enrollment = Enrollment(
+        student_id=student.student_id,
+        offering_id=offering.offering_id,
+        enrollment_status="ACTIVE",
+    )
+
+    slot = TimetableSlot(
+        offering_id=offering.offering_id,
+        campus_location_id=inactive_location.campus_location_id,
+        day_of_week=0,
+        start_time=time(10, 0),
+        end_time=time(11, 0),
+        session_type="LECTURE",
+    )
+
+    db_session.add_all([enrollment, slot])
+    db_session.commit()
+
+    timetable = get_student_timetable(
+        db=db_session,
+        student_id=student.student_id,
+        day_of_week=0,
+    )
+
+    assert len(timetable) == 1
+    assert timetable[0]["course_name"] == "Database Management Systems"
+    assert timetable[0]["building"] == "Inactive Building"
+    assert timetable[0]["location_is_active"] is False

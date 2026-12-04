@@ -42,7 +42,7 @@ def get_student_timetable(
             Course,
             CourseOffering.course_id == Course.course_id
         )
-        .join(
+        .outerjoin(
             CampusLocation,
             TimetableSlot.campus_location_id
             == CampusLocation.campus_location_id
@@ -55,7 +55,6 @@ def get_student_timetable(
             Enrollment.student_id == student_id,
             Enrollment.enrollment_status == "ACTIVE",
             TimetableSlot.day_of_week == day_of_week,
-            CampusLocation.is_active.is_(True),
         )
         .order_by(TimetableSlot.start_time)
     )
@@ -75,8 +74,13 @@ def get_student_timetable(
             ),
             "start_time": slot.start_time,
             "end_time": slot.end_time,
-            "campus_location_id": location.campus_location_id,
-            "building": location.name,
+            "campus_location_id": slot.campus_location_id,
+            "building": (
+                location.name if location else "Unavailable location"
+            ),
+            "location_is_active": (
+                location.is_active if location else False
+            ),
         }
         for slot, course, location in rows
     ]
@@ -210,19 +214,53 @@ def resolve_student_timetable(
     destination = resolution["next_class"]
 
     route = None
+    navigation_message = None
 
-    if source and destination:
-        if (
-            source["campus_location_id"]
-            == destination["campus_location_id"]
-        ):
-            resolution["resolution_status"] = "SAME_LOCATION"
-        else:
+    # Resolve navigation independently of timetable status.
+    if source is None:
+        navigation_status = "NO_SOURCE"
+        navigation_message = (
+            "A starting building cannot be inferred from the timetable."
+        )
+
+    elif destination is None:
+        navigation_status = "NO_DESTINATION"
+        navigation_message = (
+            "There are no upcoming classes requiring navigation today."
+        )
+
+    elif (
+        not source["location_is_active"]
+        or not destination["location_is_active"]
+    ):
+        navigation_status = "LOCATION_UNAVAILABLE"
+        navigation_message = (
+            "Navigation is unavailable because one or both "
+            "class buildings are inactive or unavailable."
+        )
+
+    elif (
+        source["campus_location_id"]
+        == destination["campus_location_id"]
+    ):
+        navigation_status = "SAME_LOCATION"
+        navigation_message = (
+            "Your current and upcoming classes are in the same building."
+        )
+
+    else:
+        try:
             route = calculate_route(
                 db=db,
                 start_location_id=source["campus_location_id"],
                 destination_location_id=destination["campus_location_id"],
             )
+
+            navigation_status = "ROUTE_AVAILABLE"
+
+        except ValueError as exc:
+            navigation_status = "ROUTE_UNAVAILABLE"
+            navigation_message = str(exc)
 
     return {
         "student_id": student.student_id,
@@ -231,5 +269,7 @@ def resolve_student_timetable(
         "day_of_week": now.weekday(),
         "timetable": timetable,
         **resolution,
+        "navigation_status": navigation_status,
+        "navigation_message": navigation_message,
         "route": route,
     }

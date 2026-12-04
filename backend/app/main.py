@@ -9,7 +9,6 @@ from app.database.connections import (
     check_mongodb
 )
 from app.routers.auth import router as auth_router
-from app.routers import complaints, navigation
 from app.routers import complaints, navigation, timetable
 
 logging.basicConfig(level=logging.INFO)

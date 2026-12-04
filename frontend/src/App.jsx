@@ -61,19 +61,22 @@ function App() {
       {/* Student routes */}
       <Route element={<ProtectedRoute allowedRoles={["STUDENT"]} />}>
         <Route path="/student" element={<StudentDashboard />} />
+
         <Route
           path="/student/complaints/:complaintId"
           element={<ComplaintDetails />}
-        />  
-        <Route 
-          path="/student/navigator" 
-          element={<StudentNavigator />} 
+        />
+
+        <Route
+          path="/student/navigator"
+          element={<StudentNavigator />}
+        />
+
+        <Route
+          path="/student/timetable"
+          element={<TimetableNavigator />}
         />
       </Route>
-        <Route
-        path="/student/timetable"
-        element={<TimetableNavigator />}
-      />
 
       {/* Staff routes */}
       <Route element={<ProtectedRoute allowedRoles={["STAFF"]} />}>

@@ -57,8 +57,6 @@ function getResolutionMessage(status) {
     IN_CLASS: "You are currently within a scheduled class period.",
     BETWEEN_CLASSES:
       "You are between classes. Your previous class is used as the inferred starting location.",
-    SAME_LOCATION:
-      "Your next class is in the same building. No navigation is required.",
     NO_UPCOMING_CLASS: "You have completed all scheduled classes for today.",
     BEFORE_FIRST_CLASS:
       "Your first class has not started. A starting location cannot yet be inferred.",
@@ -66,6 +64,21 @@ function getResolutionMessage(status) {
   };
 
   return messages[status] || "Your timetable has been resolved.";
+}
+
+function getNavigationMessage(status) {
+  const messages = {
+    NO_SOURCE: "A starting building could not be inferred from the timetable.",
+    NO_DESTINATION: "There is no upcoming class to navigate to.",
+    SAME_LOCATION: "Your next class is in the same building. No navigation is required.",
+    LOCATION_UNAVAILABLE:
+      "Navigation is unavailable because one or both class buildings are inactive or unavailable.",
+    ROUTE_UNAVAILABLE:
+      "The timetable is available, but no walkable route could be found between the buildings.",
+    ROUTE_AVAILABLE: "A campus route is available for your next class.",
+  };
+
+  return messages[status] || "Navigation status is unavailable.";
 }
 
 function TimetableNavigator() {
@@ -102,6 +115,7 @@ function TimetableNavigator() {
         setData(result);
         setActiveInstructionIndex(0);
       } catch (err) {
+        setData(null);
         setError(err.message);
       } finally {
         setLoading(false);
@@ -312,13 +326,18 @@ function TimetableNavigator() {
                   Resolved at: {formatDateTime(data.current_datetime)}
                 </p>
               </div>
-              <span className="status-badge">
-                {data.resolution_status?.replaceAll("_", " ")}
-              </span>
+              <div className="dashboard-actions">
+                <span className="status-badge">
+                    Timetable: {data.resolution_status?.replaceAll("_", " ")}
+                </span>
+                <span className="status-badge">
+                    Navigation: {data.navigation_status?.replaceAll("_", " ")}
+                </span>
+                </div>
             </div>
 
             <p className="muted">
-              {getResolutionMessage(data.resolution_status)}
+              {getNavigationMessage(data.navigation_status)}
             </p>
 
             {timetable.length === 0 ? (
@@ -335,7 +354,7 @@ function TimetableNavigator() {
                       <th>Class</th>
                       <th>Building</th>
                       <th>Session</th>
-                      <th>Navigation status</th>
+                      <th>Schedule Role</th>
                     </tr>
                   </thead>
 
@@ -521,7 +540,7 @@ function TimetableNavigator() {
           ) : (
             <section className="panel">
               <h2>Navigation</h2>
-              <p>{getResolutionMessage(data.resolution_status)}</p>
+              <p>{getNavigationMessage(data.navigation_status)}</p>
 
               {data.resolution_status === "SAME_LOCATION" && (
                 <p>

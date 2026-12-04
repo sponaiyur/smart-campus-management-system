@@ -150,7 +150,45 @@ def test_admin_can_retrieve_complaint(
     assert response.status_code == 200
 
 
-def test_student_cannot_retrieve_complaint_detail(
+def test_student_cannot_retrieve_another_students_complaint(
+    client, auth_headers, lookup_ids, db
+):
+    owner = db.scalar(
+        select(User).where(
+            User.email == "student@rvce.edu.in"
+        )
+    )
+    assert owner is not None
+
+    other_student = db.scalar(
+        select(Student).where(
+            Student.user_id != owner.user_id
+        )
+    )
+
+    if other_student is None:
+        pytest.skip("A second student account is required")
+
+    complaint = create_complaint(
+        client,
+        auth_headers["student"],
+        lookup_ids,
+    )
+
+    other_student_token = create_access_token(
+        other_student.user_id
+    )
+
+    response = client.get(
+        f"/complaints/{complaint['complaint_id']}",
+        headers={
+            "Authorization": f"Bearer {other_student_token}"
+        },
+    )
+
+    assert response.status_code == 403
+
+def test_student_can_retrieve_own_complaint(
     client, auth_headers, lookup_ids
 ):
     complaint = create_complaint(
@@ -164,7 +202,8 @@ def test_student_cannot_retrieve_complaint_detail(
         headers=auth_headers["student"],
     )
 
-    assert response.status_code == 403
+    assert response.status_code == 200
+    assert response.json()["complaint_id"] == complaint["complaint_id"]
 
 
 def test_invalid_category_rejected(
