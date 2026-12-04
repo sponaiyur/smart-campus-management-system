@@ -19,6 +19,9 @@ from app.services.navigation import calculate_route
 
 CAMPUS_TIMEZONE = ZoneInfo("Asia/Kolkata")
 
+class TimetableUnavailableError(Exception):
+    """Raised when the student is not eligible for the demo timetable."""
+
 
 def get_campus_now() -> datetime:
     """Return the current datetime in the campus timezone."""
@@ -29,6 +32,7 @@ def get_student_timetable(
     db: Session,
     student_id: int,
     day_of_week: int,
+    semester: int,
 ) -> list[dict]:
     """Retrieve a student's timetable for one weekday."""
 
@@ -55,6 +59,7 @@ def get_student_timetable(
             Enrollment.student_id == student_id,
             Enrollment.enrollment_status == "ACTIVE",
             TimetableSlot.day_of_week == day_of_week,
+            CourseOffering.semester == semester,
         )
         .order_by(TimetableSlot.start_time)
     )
@@ -202,10 +207,21 @@ def resolve_student_timetable(
             "No student profile is associated with this account."
         )
 
+    student_semester = student.semester_for(now.date())
+
+    if student_semester != 5:
+        raise TimetableUnavailableError(
+            "The Timetable Navigator currently supports "
+            "Semester 5 students only. "
+            f"Your calculated semester is "
+            f"{student_semester if student_semester is not None else 'unavailable'}."
+        )
+
     timetable = get_student_timetable(
         db=db,
         student_id=student.student_id,
         day_of_week=now.weekday(),
+        semester=student_semester
     )
 
     resolution = resolve_schedule(timetable, now)
@@ -264,6 +280,7 @@ def resolve_student_timetable(
 
     return {
         "student_id": student.student_id,
+        "student_semester": student_semester,
         "date": now.date(),
         "current_datetime": now.isoformat(),
         "day_of_week": now.weekday(),

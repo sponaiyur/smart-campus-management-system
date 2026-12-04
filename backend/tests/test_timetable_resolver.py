@@ -218,6 +218,7 @@ def test_timetable_includes_classes_with_inactive_locations(db_session):
         db=db_session,
         student_id=student.student_id,
         day_of_week=0,
+        semester=5,
     )
 
     assert len(timetable) == 1

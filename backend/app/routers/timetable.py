@@ -6,7 +6,10 @@ from app.database.session import get_db
 from app.core.dependencies import require_roles
 from app.models import User
 from app.schemas.timetable import TimetableResolveRequest
-from app.services.timetable import resolve_student_timetable
+from app.services.timetable import (
+    resolve_student_timetable,
+    TimetableUnavailableError,
+)
 
 
 router = APIRouter(
@@ -28,6 +31,12 @@ def resolve_timetable(
             db=db,
             user_id=current_user.user_id,
             current_datetime=request.simulated_datetime,
+        )
+
+    except TimetableUnavailableError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=str(exc),
         )
 
     except ValueError as exc:
