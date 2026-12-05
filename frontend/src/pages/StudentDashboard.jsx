@@ -72,72 +72,164 @@ function StudentDashboard() {
   ).length;
 
   if (loading) {
-    return <main className="page-container">Loading dashboard...</main>;
+    return (
+      <main className="student-dashboard">
+        <div className="student-loading">
+          <div className="student-loader"></div>
+          <p>Loading your dashboard...</p>
+        </div>
+      </main>
+    );
   }
 
   return (
-    <main className="page-container">
-      <header className="dashboard-header">
-        <div>
-          <h1>Student Dashboard</h1>
-          <p>Welcome, {user?.full_name}</p>
+    <main className="student-dashboard">
+      <header className="student-topbar">
+        <div className="student-brand">
+          <div className="student-brand-icon">SC</div>
+          <div>
+            <h2>Smart Campus</h2>
+            <span>STUDENT PORTAL</span>
+          </div>
         </div>
 
-        <div className="dashboard-actions">
-          <Link to="/student/navigator" className="secondary-button">
-            Open Student Navigator
+        <nav className="student-nav">
+          <Link to="/student" className="student-nav-link active">
+            Dashboard
           </Link>
-          <Link to="/student/timetable" className="secondary-button">
-            Open Timetable Navigator
+          <Link to="/student/navigator" className="student-nav-link">
+            Campus Navigator
           </Link>
+          <Link to="/student/timetable" className="student-nav-link">
+            Timetable
+          </Link>
+        </nav>
 
-          <button onClick={handleLogout}>Logout</button>
-        </div>
+        <button className="student-logout" onClick={handleLogout}>
+          Logout
+        </button>
       </header>
 
-      {error && <p role="alert">{error}</p>}
+      <div className="student-content">
+        <section className="student-welcome">
+          <div>
+            <span className="student-eyebrow">STUDENT SERVICES</span>
+            <h1>Welcome back, {user?.full_name}!</h1>
+            <p>
+              Manage your campus complaints and explore your student services
+              from one place.
+            </p>
+          </div>
 
-      <section className="dashboard-stats">
-        <div className="stat-card">
-          <h3>Total Complaints</h3>
-          <p>{complaints.length}</p>
-        </div>
+          <div className="student-welcome-icon">🎓</div>
+        </section>
 
-        <div className="stat-card">
-          <h3>Open</h3>
-          <p>{openCount}</p>
-        </div>
-
-        <div className="stat-card">
-          <h3>In Progress</h3>
-          <p>{inProgressCount}</p>
-        </div>
-
-        <div className="stat-card">
-          <h3>Resolved</h3>
-          <p>{resolvedCount}</p>
-        </div>
-      </section>
-
-      <ComplaintForm onCreated={loadDashboard} />
-
-      <section className="complaints-section">
-        <h2>My Complaints</h2>
-
-        {complaints.length === 0 ? (
-          <p>You haven't submitted any complaints yet.</p>
-        ) : (
-          <div className="complaint-list">
-            {complaints.map((complaint) => (
-              <ComplaintCard
-                key={complaint.complaint_id}
-                complaint={complaint}
-                options={options}
-              />
-            ))}
+        {error && (
+          <div className="student-error" role="alert">
+            {error}
           </div>
         )}
-      </section>
+
+        <section className="student-section">
+          <div className="student-section-heading">
+            <div>
+              <span className="student-eyebrow">OVERVIEW</span>
+              <h2>Your Complaint Summary</h2>
+              <p>Keep track of the status of your submitted complaints.</p>
+            </div>
+          </div>
+
+          <div className="student-stats">
+            <div className="student-stat-card total">
+              <div className="student-stat-top">
+                <span>Total Complaints</span>
+                <span className="student-stat-icon">📋</span>
+              </div>
+              <strong>{complaints.length}</strong>
+              <small>All submitted complaints</small>
+            </div>
+
+            <div className="student-stat-card open">
+              <div className="student-stat-top">
+                <span>Open</span>
+                <span className="student-stat-icon">📨</span>
+              </div>
+              <strong>{openCount}</strong>
+              <small>Awaiting attention</small>
+            </div>
+
+            <div className="student-stat-card progress">
+              <div className="student-stat-top">
+                <span>In Progress</span>
+                <span className="student-stat-icon">⚙️</span>
+              </div>
+              <strong>{inProgressCount}</strong>
+              <small>Currently being handled</small>
+            </div>
+
+            <div className="student-stat-card resolved">
+              <div className="student-stat-top">
+                <span>Resolved</span>
+                <span className="student-stat-icon">✓</span>
+              </div>
+              <strong>{resolvedCount}</strong>
+              <small>Successfully resolved</small>
+            </div>
+          </div>
+        </section>
+
+        <section className="student-section student-form-section">
+          <div className="student-section-heading">
+            <div>
+              <span className="student-eyebrow">CAMPUS SUPPORT</span>
+              <h2>Submit a Complaint</h2>
+              <p>
+                Facing an issue on campus? Let us know so we can help.
+              </p>
+            </div>
+            <div className="student-form-icon">✉</div>
+          </div>
+
+          <div className="student-form-wrapper">
+            <ComplaintForm onCreated={loadDashboard} />
+          </div>
+        </section>
+
+        <section className="student-section student-complaints-section">
+          <div className="student-section-heading">
+            <div>
+              <span className="student-eyebrow">YOUR ACTIVITY</span>
+              <h2>My Complaints</h2>
+              <p>View and track all the complaints you have submitted.</p>
+            </div>
+          </div>
+
+          {complaints.length === 0 ? (
+            <div className="student-empty-state">
+              <span>📄</span>
+              <h3>No complaints yet</h3>
+              <p>
+                You haven't submitted any complaints. Use the form above to
+                report an issue.
+              </p>
+            </div>
+          ) : (
+            <div className="complaint-list student-complaint-list">
+              {complaints.map((complaint) => (
+                <ComplaintCard
+                  key={complaint.complaint_id}
+                  complaint={complaint}
+                  options={options}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+
+        <footer className="student-footer">
+          Smart Campus Management System · Student Portal
+        </footer>
+      </div>
     </main>
   );
 }

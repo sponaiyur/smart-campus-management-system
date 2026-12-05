@@ -201,14 +201,14 @@ function TimetableNavigator() {
 
   if (loading) {
     return (
-      <main className="dashboard-page">
+      <main className="timetable-page">
         <p>Loading timetable...</p>
       </main>
     );
   }
 
   return (
-    <main className="dashboard-page">
+    <main className="timetable-page">
       <header className="dashboard-header">
         <div>
           <p className="eyebrow">STUDENT SERVICES</p>

@@ -11,22 +11,20 @@ import CampusMap from "../components/CampusMap";
 
 function StudentNavigator() {
   const [locations, setLocations] = useState([]);
-
   const [startLocation, setStartLocation] = useState("");
   const [destinationLocation, setDestinationLocation] = useState("");
-
   const [route, setRoute] = useState(null);
   const [activeInstructionIndex, setActiveInstructionIndex] = useState(0);
-
   const [loadingLocations, setLoadingLocations] = useState(true);
   const [loadingRoute, setLoadingRoute] = useState(false);
-
   const [error, setError] = useState("");
+
+  const instructions = route?.instructions ?? [];
+  const activeInstruction = instructions[activeInstructionIndex];
 
   const loadLocations = useCallback(async () => {
     try {
       setError("");
-
       const data = await getCampusLocations();
       setLocations(data);
     } catch (err) {
@@ -103,251 +101,294 @@ function StudentNavigator() {
 
   if (loadingLocations) {
     return (
-      <main className="dashboard-page">
-        <p>Loading campus locations...</p>
+      <main className="campus-navigator-page">
+        <div className="campus-nav-loading">
+          <div className="campus-nav-loader"></div>
+          <p>Loading campus locations...</p>
+        </div>
       </main>
     );
   }
 
-  const instructions = route?.instructions ?? [];
-  const activeInstruction = instructions[activeInstructionIndex];
-
   return (
-    <main className="dashboard-page">
-      <header className="dashboard-header">
-        <div>
-          <p className="eyebrow">STUDENT SERVICES</p>
-          <h1>Student Navigator</h1>
-          <p className="muted">
-            Find your way around the campus.
-          </p>
+    <main className="campus-navigator-page">
+      <header className="campus-nav-topbar">
+        <div className="campus-nav-brand">
+          <div className="campus-nav-brand-icon">SC</div>
+          <div>
+            <h2>Smart Campus</h2>
+            <span>STUDENT PORTAL</span>
+          </div>
         </div>
 
-        <Link to="/student" className="secondary-button">
+        <nav className="campus-nav-menu">
+          <Link to="/student">Dashboard</Link>
+          <Link to="/student/navigator" className="active">
+            Campus Navigator
+          </Link>
+          <Link to="/student/timetable">Timetable</Link>
+        </nav>
+
+        <Link to="/student" className="campus-nav-back">
           Back to Dashboard
         </Link>
       </header>
 
-      <section className="panel">
-        <h2>Plan Your Route</h2>
-        <p className="muted">
-          Select where you are and where you want to go.
-        </p>
-
-        <form onSubmit={handleFindRoute} className="navigator-form">
-          <div className="filter-grid">
-            <label className="filter-field">
-              <span>Starting Point</span>
-
-              <select
-                value={startLocation}
-                onChange={(event) =>
-                  handleLocationChange(
-                    setStartLocation,
-                    event.target.value
-                  )
-                }
-                required
-              >
-                <option value="">Select starting point</option>
-
-                {locations.map((location) => (
-                  <option
-                    key={location.campus_location_id}
-                    value={location.campus_location_id}
-                  >
-                    {location.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="filter-field">
-              <span>Destination</span>
-
-              <select
-                value={destinationLocation}
-                onChange={(event) =>
-                  handleLocationChange(
-                    setDestinationLocation,
-                    event.target.value
-                  )
-                }
-                required
-              >
-                <option value="">Select destination</option>
-
-                {locations.map((location) => (
-                  <option
-                    key={location.campus_location_id}
-                    value={location.campus_location_id}
-                  >
-                    {location.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
-          {error && (
-            <p className="error-message" role="alert">
-              {error}
-            </p>
-          )}
-
-          <div className="navigator-actions">
-            <button
-              type="submit"
-              disabled={loadingRoute || locations.length < 2}
-            >
-              {loadingRoute ? "Finding Route..." : "Find Route"}
-            </button>
-
-            <button
-              type="button"
-              className="secondary-button"
-              onClick={handleReset}
-            >
-              Reset
-            </button>
-          </div>
-        </form>
-      </section>
-
-      {route && (
-      <section className="panel navigator-results">
-
-        <div className="section-heading">
+      <div className="campus-nav-content">
+        <section className="campus-nav-hero">
           <div>
-            <p className="eyebrow">ROUTE FOUND</p>
-            <h2>
-              {route.start_location} → {route.destination}
-            </h2>
-          </div>
-        </div>
-
-        {/* Map and directions side by side */}
-        <div className="navigator-main-layout">
-
-          <div className="navigator-map-column">
-            <CampusMap
-              nodes={route.nodes}
-              activeNodeId={activeInstruction?.node_id}
-            />
+            <span className="campus-nav-eyebrow">STUDENT SERVICES</span>
+            <h1>Student Navigator</h1>
+            <p>
+              Find your way around campus with simple, step-by-step
+              directions.
+            </p>
           </div>
 
-          <div className="navigator-directions-column">
-            <div className="navigator-instructions">
-              <h3>Turn-by-turn Directions</h3>
+          <div className="campus-nav-hero-icon">⌖</div>
+        </section>
 
-              {instructions.length > 0 ? (
-                <>
-                  <ol className="instruction-list">
-                    {instructions.map((instruction, index) => (
-                      <li
-                        key={`${instruction.step}-${instruction.node_id}`}
-                        className={
-                          index === activeInstructionIndex
-                            ? "instruction-item active"
-                            : "instruction-item"
-                        }
-                      >
-                        <button
-                          type="button"
-                          className="instruction-select"
-                          onClick={() =>
-                            setActiveInstructionIndex(index)
-                          }
-                          aria-current={
+        <section className="campus-nav-planner">
+          <div className="campus-nav-section-heading">
+            <span className="campus-nav-eyebrow">CAMPUS DIRECTIONS</span>
+            <h2>Plan Your Route</h2>
+            <p>
+              Select where you are and where you want to go.
+            </p>
+          </div>
+
+          <form
+            onSubmit={handleFindRoute}
+            className="campus-nav-form"
+          >
+            <div className="campus-nav-fields">
+              <label className="campus-nav-field">
+                <span>Starting Point</span>
+                <select
+                  value={startLocation}
+                  onChange={(event) =>
+                    handleLocationChange(
+                      setStartLocation,
+                      event.target.value
+                    )
+                  }
+                  required
+                >
+                  <option value="">Select starting point</option>
+                  {locations.map((location) => (
+                    <option
+                      key={location.campus_location_id}
+                      value={location.campus_location_id}
+                    >
+                      {location.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <div className="campus-nav-swap-icon">→</div>
+
+              <label className="campus-nav-field">
+                <span>Destination</span>
+                <select
+                  value={destinationLocation}
+                  onChange={(event) =>
+                    handleLocationChange(
+                      setDestinationLocation,
+                      event.target.value
+                    )
+                  }
+                  required
+                >
+                  <option value="">Select destination</option>
+                  {locations.map((location) => (
+                    <option
+                      key={location.campus_location_id}
+                      value={location.campus_location_id}
+                    >
+                      {location.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            {error && (
+              <p className="campus-nav-error" role="alert">
+                {error}
+              </p>
+            )}
+
+            <div className="campus-nav-actions">
+              <button
+                type="submit"
+                className="campus-nav-primary"
+                disabled={loadingRoute || locations.length < 2}
+              >
+                {loadingRoute ? "Finding Route..." : "Find Route →"}
+              </button>
+
+              <button
+                type="button"
+                className="campus-nav-reset"
+                onClick={handleReset}
+              >
+                Reset
+              </button>
+            </div>
+          </form>
+        </section>
+
+        {route && (
+          <section className="campus-nav-results">
+            <div className="campus-nav-section-heading">
+              <span className="campus-nav-eyebrow">ROUTE FOUND</span>
+              <h2>
+                {route.start_location} → {route.destination}
+              </h2>
+              <p>Your campus route is ready. Follow the directions below.</p>
+            </div>
+
+            <div className="campus-nav-main-layout">
+              <div className="campus-nav-map-panel">
+                <div className="campus-nav-panel-heading">
+                  <h3>Campus Route Map</h3>
+                  <span>Highlighted route</span>
+                </div>
+
+                <div className="campus-nav-map">
+                  <CampusMap
+                    nodes={route.nodes}
+                    activeNodeId={activeInstruction?.node_id}
+                  />
+                </div>
+              </div>
+
+              <div className="campus-nav-directions-panel">
+                <div className="campus-nav-panel-heading">
+                  <h3>Turn-by-turn Directions</h3>
+                  <span>{instructions.length} steps</span>
+                </div>
+
+                {instructions.length > 0 ? (
+                  <>
+                    <ol className="campus-nav-instruction-list">
+                      {instructions.map((instruction, index) => (
+                        <li
+                          key={`${instruction.step}-${instruction.node_id}`}
+                          className={
                             index === activeInstructionIndex
-                              ? "step"
-                              : undefined
+                              ? "campus-nav-instruction active"
+                              : "campus-nav-instruction"
                           }
                         >
-                          <span className="instruction-number">
-                            {instruction.step}
-                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setActiveInstructionIndex(index)
+                            }
+                            aria-current={
+                              index === activeInstructionIndex
+                                ? "step"
+                                : undefined
+                            }
+                          >
+                            <span className="campus-nav-step-number">
+                              {instruction.step}
+                            </span>
+                            <span className="campus-nav-step-text">
+                              <strong>{instruction.instruction}</strong>
+                              <small>{instruction.node_id}</small>
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ol>
 
-                          <span className="instruction-content">
-                            <strong>{instruction.instruction}</strong>
-                            <small>{instruction.node_id}</small>
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ol>
+                    <div className="campus-nav-step-controls">
+                      <button
+                        type="button"
+                        className="campus-nav-reset"
+                        onClick={handlePreviousInstruction}
+                        disabled={activeInstructionIndex === 0}
+                      >
+                        Previous
+                      </button>
 
-                  <div className="instruction-navigation">
-                    <button
-                      type="button"
-                      className="secondary-button"
-                      onClick={handlePreviousInstruction}
-                      disabled={activeInstructionIndex === 0}
-                    >
-                      Previous
-                    </button>
+                      <span>
+                        {activeInstructionIndex + 1} / {instructions.length}
+                      </span>
 
-                    <span>
-                      {activeInstructionIndex + 1} / {instructions.length}
-                    </span>
-
-                    <button
-                      type="button"
-                      onClick={handleNextInstruction}
-                      disabled={
-                        activeInstructionIndex === instructions.length - 1
-                      }
-                    >
-                      Next
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <p className="muted">
-                  No turn-by-turn instructions are available.
-                </p>
-              )}
+                      <button
+                        type="button"
+                        className="campus-nav-primary"
+                        onClick={handleNextInstruction}
+                        disabled={
+                          activeInstructionIndex === instructions.length - 1
+                        }
+                      >
+                        Next
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <p className="campus-nav-muted">
+                    No turn-by-turn instructions are available.
+                  </p>
+                )}
+              </div>
             </div>
-          </div>
 
-        </div>
+            <div className="campus-nav-summary">
+              <div className="campus-nav-summary-card">
+                <span>MAP DISTANCE</span>
+                <strong>{route.total_distance.toFixed(1)}</strong>
+                <small>Map units</small>
+              </div>
 
-        {/* Route summary */}
-        <div className="navigator-summary">
-          <div className="summary-card">
-            <p>Map distance</p>
-            <strong>{route.total_distance.toFixed(1)}</strong>
-            <span>Map units</span>
-          </div>
+              <div className="campus-nav-summary-card">
+                <span>TURNS</span>
+                <strong>{route.turn_count}</strong>
+                <small>Directional changes</small>
+              </div>
 
-          <div className="summary-card">
-            <p>Turns</p>
-            <strong>{route.turn_count}</strong>
-            <span>Directional changes</span>
-          </div>
+              <div className="campus-nav-summary-card">
+                <span>ROUTE STOPS</span>
+                <strong>{route.nodes.length}</strong>
+                <small>Start, junctions and destination</small>
+              </div>
+            </div>
 
-          <div className="summary-card">
-            <p>Route stops</p>
-            <strong>{route.nodes.length}</strong>
-            <span>Start, junctions and destination</span>
-          </div>
-        </div>
+            <p className="campus-nav-disclaimer">
+              Distance is an approximate map-based value, not a
+              measured walking distance. Follow the highlighted
+              walkable route.
+            </p>
 
-        <p className="navigator-disclaimer">
-          Distance is an approximate map-based value, not a
-          measured walking distance. Follow the highlighted
-          walkable route.
-        </p>
+            <div className="campus-nav-path">
+              <h3>Route Path</h3>
+              <p>
+                {route.nodes.map((node) => node.name).join(" → ")}
+              </p>
+            </div>
+          </section>
+        )}
 
-        <div className="navigator-path">
-          <h3>Route Path</h3>
-          <p>
-            {route.nodes.map((node) => node.name).join(" → ")}
-          </p>
-        </div>
+        {!route && (
+          <section className="campus-nav-empty">
+            <div className="campus-nav-empty-icon">⌖</div>
+            <h3>Ready to explore your campus?</h3>
+            <p>
+              Choose a starting point and destination above to discover
+              your route.
+            </p>
+          </section>
+        )}
 
-      </section>
-    )}
+        <footer className="campus-nav-footer">
+          Smart Campus Management System · Student Navigator
+        </footer>
+      </div>
     </main>
   );
 }
