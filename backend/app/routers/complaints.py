@@ -1,4 +1,3 @@
-
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, status, Query
@@ -7,13 +6,13 @@ from sqlalchemy import select
 
 from app.models import (
     User,
-    Complaint, 
+    Complaint,
     ComplaintCategory,
-    ComplaintAssignment, 
+    ComplaintAssignment,
     ComplaintPriority,
     ComplaintStatus,
     Location,
-    Staff
+    Staff,
 )
 
 from app.database.session import get_db
@@ -24,18 +23,21 @@ from app.services.complaint import (
     get_student_complaints,
     get_complaint_by_id,
 )
-from app.services.complaint_activity import log_complaint_created
+from app.services.complaint_activity import (
+    log_complaint_created,
+    log_ai_priority_assigned,
+    log_assignment_changed,
+    log_status_changed,
+    get_complaint_activity,
+)
 from app.schemas.assignment import AssignmentCreate, AssignmentResponse
 from app.services.complaint_assignment import (
     assign_complaint,
     get_assignment_history,
 )
-from app.services.complaint_activity import log_assignment_changed
 from app.schemas.complaint_status import ComplaintStatusUpdate
 from app.services.complaint_status import update_complaint_status
-from app.services.complaint_activity import log_status_changed
 from app.schemas.complaint_activity import ComplaintActivityResponse
-from app.services.complaint_activity import get_complaint_activity
 from app.services.complaint_ai import generate_complaint_insights
 
 logger = logging.getLogger(__name__)
@@ -68,7 +70,7 @@ def submit_complaint(
             detail=str(exc),
         )
 
-    # MySQL has already committed. MongoDB logging failure
+    # MySQL has already committed. MongoDB logging failures
     # must not cause the client to retry complaint creation.
     try:
         log_complaint_created(
@@ -80,6 +82,28 @@ def submit_complaint(
             "Failed to log COMPLAINT_CREATED event for complaint %s",
             complaint.complaint_id,
         )
+
+    # Log the initial AI/category-rule priority decision.
+    priority_assignment = getattr(
+        complaint,
+        "_priority_assignment",
+        None,
+    )
+
+    if priority_assignment:
+        try:
+            log_ai_priority_assigned(
+                complaint_id=complaint.complaint_id,
+                actor_user_id=current_user.user_id,
+                priority_name=priority_assignment["priority_name"],
+                source=priority_assignment["source"],
+                reasoning=priority_assignment["reasoning"],
+            )
+        except Exception:
+            logger.exception(
+                "Failed to log AI priority event for complaint %s",
+                complaint.complaint_id,
+            )
 
     return complaint
 
@@ -99,6 +123,7 @@ def list_my_complaints(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(exc),
         )
+
 
 @router.get("/options")
 def get_complaint_options(
@@ -157,6 +182,7 @@ def get_complaint_options(
             for item in statuses
         ],
     }
+
 
 @router.get(
     "/queue",
@@ -220,6 +246,7 @@ def list_staff_options(
         for staff in staff_members
     ]
 
+
 @router.get("/ai-summary")
 def get_ai_complaint_summary(
     db: Session = Depends(get_db),
@@ -233,6 +260,7 @@ def get_ai_complaint_summary(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="Unable to generate AI complaint insights",
         )
+
 
 @router.get(
     "/{complaint_id}",
@@ -274,6 +302,7 @@ def retrieve_complaint(
             )
 
     return complaint
+
 
 @router.post(
     "/{complaint_id}/assign",
@@ -332,6 +361,7 @@ def retrieve_assignment_history(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(exc),
         )
+
 
 @router.patch(
     "/{complaint_id}/status",
@@ -426,4 +456,3 @@ def retrieve_complaint_activity(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unable to retrieve complaint activity",
         )
-

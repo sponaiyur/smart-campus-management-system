@@ -1,4 +1,3 @@
-
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -35,11 +34,15 @@ def create_complaint(
     if location is None:
         raise ValueError("Invalid complaint location")
 
-    # Determine priority and initial status.
-    priority = determine_initial_priority(
-        db,
-        complaint_data.category_id,
+    # Determine priority using AI, with category-rule fallback.
+    priority_result = determine_initial_priority(
+        db=db,
+        category_id=complaint_data.category_id,
+        title=complaint_data.title,
+        description=complaint_data.description,
     )
+
+    priority = priority_result["priority"]
 
     status = db.scalar(
         select(ComplaintStatus).where(
@@ -67,6 +70,14 @@ def create_complaint(
     except Exception:
         db.rollback()
         raise
+
+    # Transient metadata for MongoDB activity logging.
+    # These are Python attributes, not persisted MySQL columns.
+    complaint._priority_assignment = {
+        "source": priority_result["source"],
+        "reasoning": priority_result["reasoning"],
+        "priority_name": priority.priority_name,
+    }
 
     return complaint
 

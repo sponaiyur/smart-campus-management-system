@@ -1,4 +1,3 @@
-
 import logging
 from datetime import datetime, timezone
 
@@ -24,6 +23,33 @@ def log_complaint_created(
     }
 
     activity_collection.insert_one(event)
+
+
+def log_ai_priority_assigned(
+    complaint_id: int,
+    actor_user_id: int,
+    priority_name: str,
+    source: str,
+    reasoning: str,
+) -> None:
+    """
+    Record the initial complaint priority assignment in MongoDB.
+    """
+
+    event = {
+        "complaint_id": complaint_id,
+        "event_type": "AI_PRIORITY_ASSIGNED",
+        "actor_user_id": actor_user_id,
+        "timestamp": datetime.now(timezone.utc),
+        "metadata": {
+            "priority": priority_name,
+            "source": source,
+            "reasoning": reasoning,
+        },
+    }
+
+    activity_collection.insert_one(event)
+
 
 def log_assignment_changed(
     complaint_id: int,
@@ -73,5 +99,3 @@ def get_complaint_activity(complaint_id: int) -> list[dict]:
     ).sort("timestamp", 1)
 
     return list(events)
-
-
