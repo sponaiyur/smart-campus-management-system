@@ -19,8 +19,11 @@ from app.services.navigation import calculate_route
 
 CAMPUS_TIMEZONE = ZoneInfo("Asia/Kolkata")
 
+SUPPORTED_SEMESTERS = {3, 5}
+
+
 class TimetableUnavailableError(Exception):
-    """Raised when the student is not eligible for the demo timetable."""
+    """Raised when the student is not eligible for an available timetable."""
 
 
 def get_campus_now() -> datetime:
@@ -34,26 +37,26 @@ def get_student_timetable(
     day_of_week: int,
     semester: int,
 ) -> list[dict]:
-    """Retrieve a student's timetable for one weekday."""
+    """Retrieve a student's enrolled timetable for one weekday."""
 
     statement = (
         select(TimetableSlot, Course, CampusLocation)
         .join(
             CourseOffering,
-            TimetableSlot.offering_id == CourseOffering.offering_id
+            TimetableSlot.offering_id == CourseOffering.offering_id,
         )
         .join(
             Course,
-            CourseOffering.course_id == Course.course_id
+            CourseOffering.course_id == Course.course_id,
         )
         .outerjoin(
             CampusLocation,
             TimetableSlot.campus_location_id
-            == CampusLocation.campus_location_id
+            == CampusLocation.campus_location_id,
         )
         .join(
             Enrollment,
-            Enrollment.offering_id == CourseOffering.offering_id
+            Enrollment.offering_id == CourseOffering.offering_id,
         )
         .where(
             Enrollment.student_id == student_id,
@@ -119,7 +122,7 @@ def resolve_schedule(
 
     ordered = sorted(
         timetable,
-        key=lambda slot: slot["start_time"]
+        key=lambda slot: slot["start_time"],
     )
 
     current_index = next(
@@ -147,12 +150,14 @@ def resolve_schedule(
     else:
         # No class is currently in progress.
         previous_classes = [
-            slot for slot in ordered
+            slot
+            for slot in ordered
             if slot["end_time"] <= current_time
         ]
 
         upcoming_classes = [
-            slot for slot in ordered
+            slot
+            for slot in ordered
             if slot["start_time"] > current_time
         ]
 
@@ -186,6 +191,9 @@ def resolve_student_timetable(
     """
     Resolve today's timetable for the authenticated student.
 
+    The student's semester is calculated dynamically from
+    their admission year and the supplied/current campus date.
+
     If current_datetime is omitted, campus-local live time is used.
     """
 
@@ -198,6 +206,7 @@ def resolve_student_timetable(
 
     now = now.astimezone(CAMPUS_TIMEZONE)
 
+    # 1. Retrieve the authenticated student's profile.
     student = db.scalar(
         select(Student).where(Student.user_id == user_id)
     )
@@ -207,23 +216,33 @@ def resolve_student_timetable(
             "No student profile is associated with this account."
         )
 
+    # 2. Determine the student's current semester dynamically.
     student_semester = student.semester_for(now.date())
 
-    if student_semester != 5:
-        raise TimetableUnavailableError(
-            "The Timetable Navigator currently supports "
-            "Semester 5 students only. "
-            f"Your calculated semester is "
-            f"{student_semester if student_semester is not None else 'unavailable'}."
+    # 3. Only semesters with seeded timetable data are supported.
+    if student_semester not in SUPPORTED_SEMESTERS:
+        semester_description = (
+            str(student_semester)
+            if student_semester is not None
+            else "unavailable"
         )
 
+        raise TimetableUnavailableError(
+            "The Timetable Navigator currently supports "
+            "Semesters 3 and 5 only. "
+            f"Your calculated semester is {semester_description}."
+        )
+
+    # 4. Retrieve the timetable using the calculated semester.
+    # Active enrollment is still required.
     timetable = get_student_timetable(
         db=db,
         student_id=student.student_id,
         day_of_week=now.weekday(),
-        semester=student_semester
+        semester=student_semester,
     )
 
+    # 5. Resolve current and upcoming classes.
     resolution = resolve_schedule(timetable, now)
 
     source = resolution["current_class"]
@@ -232,7 +251,7 @@ def resolve_student_timetable(
     route = None
     navigation_message = None
 
-    # Resolve navigation independently of timetable status.
+    # 6. Resolve navigation independently of timetable status.
     if source is None:
         navigation_status = "NO_SOURCE"
         navigation_message = (
@@ -278,6 +297,7 @@ def resolve_student_timetable(
             navigation_status = "ROUTE_UNAVAILABLE"
             navigation_message = str(exc)
 
+    # 7. Return the existing response structure.
     return {
         "student_id": student.student_id,
         "student_semester": student_semester,

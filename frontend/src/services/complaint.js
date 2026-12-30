@@ -59,3 +59,7 @@ export function updateComplaintStatus(complaintId, statusName) {
     body: { status_name: statusName },
   });
 }
+
+export function getAIComplaintSummary() {
+  return apiRequest("/complaints/ai-summary");
+}

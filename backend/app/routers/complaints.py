@@ -36,6 +36,7 @@ from app.services.complaint_status import update_complaint_status
 from app.services.complaint_activity import log_status_changed
 from app.schemas.complaint_activity import ComplaintActivityResponse
 from app.services.complaint_activity import get_complaint_activity
+from app.services.complaint_ai import generate_complaint_insights
 
 logger = logging.getLogger(__name__)
 
@@ -218,6 +219,20 @@ def list_staff_options(
         }
         for staff in staff_members
     ]
+
+@router.get("/ai-summary")
+def get_ai_complaint_summary(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("STUDENT")),
+):
+    try:
+        return generate_complaint_insights(db, current_user)
+    except Exception:
+        logger.exception("AI complaint analysis failed")
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Unable to generate AI complaint insights",
+        )
 
 @router.get(
     "/{complaint_id}",

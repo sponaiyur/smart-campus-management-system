@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import {
   getComplaintOptions,
   getMyComplaints,
+  getAIComplaintSummary,
 } from "../services/complaint";
 
 import ComplaintForm from "../components/ComplaintForm";
@@ -25,6 +26,22 @@ function StudentDashboard() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [aiInsights, setAiInsights] = useState(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState("");
+
+  async function loadAIInsights() {
+    try {
+      setAiLoading(true);
+      setAiError("");
+      const result = await getAIComplaintSummary();
+      setAiInsights(result);
+    } catch (err) {
+      setAiError(err.message);
+    } finally {
+      setAiLoading(false);
+    }
+  }
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -176,6 +193,38 @@ function StudentDashboard() {
               <small>Successfully resolved</small>
             </div>
           </div>
+          <h2>AI Complaint Insights</h2>
+          <p>
+            AI-generated overview of your complaint history.
+          </p>
+
+          <button
+            onClick={loadAIInsights}
+            disabled={aiLoading}
+          >
+            {aiLoading ? "Analysing..." : "Generate AI Insights"}
+          </button>
+
+          {aiError && <p role="alert">{aiError}</p>}
+
+          {aiInsights && (
+            <div className="ai-insights">
+              <h3>Complaint Summary</h3>
+              <p>{aiInsights.summary}</p>
+
+              <h3> Severity Score</h3>
+              <strong>
+                {aiInsights.severity_score}/10
+              </strong>
+              <p>{aiInsights.severity_label}</p>
+              <p>{aiInsights.reasoning}</p>
+
+              <small>
+                AI-generated estimate for demonstration only.
+                This does not alter official complaint priorities.
+              </small>
+            </div>
+          )}
         </section>
 
         <section className="student-section student-form-section">
